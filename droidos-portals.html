@@ -183,6 +183,41 @@ header{position:sticky;top:0;z-index:10}
  .scene-copy .eyebrow{margin-bottom:7px}.scene-copy h1,.scene-copy h2{font-size:30px}.scene-desc{font-size:15px;margin:8px 0}.scene-fine{font-size:11.5px;margin-top:6px}
  .scene-visual{min-height:178px;max-height:34svh}.phone{max-width:min(42%,14.3svh)}.phone.behind{max-width:min(34%,12.3svh)}.left-device,.right-device{max-width:min(27%,11.6svh)}.editor .behind{max-width:min(42%,13.6svh)}
 }
+
+/* Compact journey: retain continuous scrub and artwork on short viewports (e.g. flip cover).
+   The normal layout and reduced-motion/static fallback are unchanged. */
+.journey.compact.enhanced{height:calc(var(--compact-viewport) - var(--nav-h) + var(--travel,546svh))}
+.journey.compact.enhanced .journey-stage{height:calc(var(--compact-viewport) - var(--nav-h))}
+.journey.compact.enhanced .journey-frames{height:calc(100% - 78px)}
+.journey.compact.enhanced .journey-scene{
+ grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:minmax(0,1fr);
+ align-items:center;gap:8px;padding:8px clamp(12px,3vw,40px);
+}
+.journey.compact.enhanced .journey-scene .scene-copy{
+ grid-row:1;grid-column:1;padding:0;max-height:100%;min-height:0;overflow-y:auto;
+ margin:0;overscroll-behavior:contain;
+}
+.journey.compact.enhanced .journey-scene .scene-copy .eyebrow{font-size:clamp(10px,1.7vw,13px);margin-bottom:5px;letter-spacing:.09em}
+.journey.compact.enhanced .journey-scene .scene-copy h1,.journey.compact.enhanced .journey-scene .scene-copy h2{font-size:clamp(21px,4vw,40px);line-height:1.05}
+.journey.compact.enhanced .scene-desc{font-size:clamp(12px,2.2vw,17px);line-height:1.36;margin:8px 0}
+.journey.compact.enhanced .scene-fine{font-size:clamp(10px,1.7vw,13px);line-height:1.35;margin-top:6px}
+.journey.compact.enhanced .scene-link{font-size:clamp(12px,2vw,15px)}
+.journey.compact.enhanced .journey-cta{gap:5px}
+.journey.compact.enhanced .journey-cta .btn{min-height:34px;font-size:clamp(11px,1.8vw,13px);padding:5px 8px}
+.journey.compact.enhanced .journey-scene .scene-visual{
+ grid-row:1;grid-column:2;width:100%;height:100%;min-height:0;max-height:none;align-self:stretch;
+ container-type:size
+}
+.journey.compact.enhanced .phone{max-width:min(44%,36cqh);padding:3px;border-width:1.5px;border-radius:12px}
+.journey.compact.enhanced .phone.behind{max-width:min(40%,30cqh)}
+.journey.compact.enhanced .left-device,.journey.compact.enhanced .right-device{max-width:min(30%,27cqh)}
+.journey.compact.enhanced .phone.folded{max-width:min(46%,72cqh)}
+.journey.compact.enhanced .detail{max-width:88%;max-height:82cqh;padding:3px}
+.journey.compact.enhanced .detail img{width:auto;max-width:100%;max-height:76cqh;margin:auto;object-fit:contain}
+.journey.compact.enhanced .journey-controls{width:min(560px,calc(100% - 28px));padding:2px 0 5px}
+.journey.compact.enhanced .wave-scrubber{height:38px}
+.journey.compact.enhanced .scroll-hint{font-size:11px}
+
 </style>
 </head>
 <body>
@@ -234,7 +269,10 @@ header{position:sticky;top:0;z-index:10}
  function resetDrag(){if(drag&&stage.hasPointerCapture(drag.id))stage.releasePointerCapture(drag.id);drag=null}
  function toggle(){
   nav=header.offsetHeight;document.documentElement.style.setProperty('--nav-h',nav+'px');
-  const on=!reduced.matches&&innerHeight>=610&&innerHeight-nav>=540;
+  const compact=innerHeight<610||innerHeight-nav<540;
+  const on=!reduced.matches&&innerWidth>=300&&innerHeight-nav>=230;
+  root.classList.toggle('compact',on&&compact);
+  root.style.setProperty('--compact-viewport',innerHeight+'px');
   if(on===enabled){queue();return}
   enabled=on;root.classList.toggle('enhanced',on);last=-1;resetDrag();scrubbing=false;
   if(!on){scenes.forEach(el=>{el.inert=false;el.removeAttribute('aria-hidden');el.classList.remove('visible','current');el.removeAttribute('style')});stage.removeAttribute('style');return}
